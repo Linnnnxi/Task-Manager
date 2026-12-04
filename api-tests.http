@@ -1,0 +1,5 @@
+##Check API
+GET http://localhost:5000/
+
+##Get all tasks
+GET http://localhost:5000/tasks
