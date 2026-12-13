@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 
+const taskAnalytics = require("../utils/taskAnalytics");
 const Task = require('../models/Task');
 
 router.post('/', async (req, res) => {
@@ -31,6 +32,27 @@ router.get("/", async (req, res) => {
 
     }
 
+});
+router.get("/analytics", async (req, res) => {
+    try {
+        const tasks = await Task.find();
+
+        const totalTasks = tasks.length;
+        const completedTasks = taskAnalytics.countCompleted(tasks);
+        const pendingTasks = taskAnalytics.countPending(tasks);
+        const completionRate = taskAnalytics.calculateCompletionRate(tasks);
+        const productivityInsight = taskAnalytics.generateProductivityInsight(completionRate);
+
+        res.json({
+            totalTasks,
+            completedTasks,
+            pendingTasks,
+            completionRate,
+            productivityInsight
+        });
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+    }
 });
 
 router.put("/:id", async (req, res) => {

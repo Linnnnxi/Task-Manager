@@ -1,122 +1,269 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useEffect, useState } from "react";
+import axios from "axios";
+
+const API_URL = "http://localhost:5000/tasks"; // Replace with your backend API URL
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [tasks, setTasks] = useState([]);
+  const [analytics, setAnalytics] = useState({
+    totalTasks: 0,
+    completedTasks: 0,
+    pendingTasks: 0,
+    completionRate: 0,
+    productivityInsight: ""
+  });
+
+  const [form, setForm] = useState({
+    title: "",
+    description: "",
+    priority: "Medium",
+    dueDate: ""
+  });
+
+  const loadData = async () => {
+    try {
+      const taskResponse = await axios.get(API_URL);
+      const analyticsResponse = await axios.get(`${API_URL}/analytics`);
+
+      setTasks(taskResponse.data);
+      setAnalytics(analyticsResponse.data);
+    } catch (error) {
+      console.error("Failed to load data:", error);
+    }
+  };
+
+  useEffect(() => {
+    loadData();
+  }, []);
+
+  const handleChange = (event) => {
+    setForm({
+      ...form,
+      [event.target.name]: event.target.value
+    });
+  };
+
+  const addTask = async (event) => {
+    event.preventDefault();
+
+    try {
+      await axios.post(API_URL, form);
+
+      setForm({
+        title: "",
+        description: "",
+        priority: "Medium",
+        dueDate: ""
+      });
+
+      await loadData();
+    } catch (error) {
+      console.error("Failed to add task:", error);
+    }
+  };
+
+  const deleteTask = async (id) => {
+    try {
+      await axios.delete(`${API_URL}/${id}`);
+      await loadData();
+    } catch (error) {
+      console.error("Failed to delete task:", error);
+    }
+  };
+
+  const completeTask = async (id) => {
+    try {
+      await axios.put(`${API_URL}/${id}`, { status: "Completed" });
+      await loadData();
+    } catch (error) {
+      console.error("Failed to complete task:", error);
+    }
+  };
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
+    <div className="bg-light min-vh-100">
+      <nav className="navbar navbar-dark bg-primary">
+        <div className="container">
+          <span className="navbar-brand fw-bold">
+            Cloud Task Manager
+          </span>
         </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
+      </nav>
+
+      <main className="container py-4">
+
+        <div className="mb-4">
+          <h1>Dashboard</h1>
+          <p className="text-muted">
+            Manage your tasks and monitor your progress.
           </p>
         </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
 
-      <div className="ticks"></div>
+        <div className="row g-3 mb-4">
+          <AnalyticsCard
+            title="Total Tasks"
+            value={analytics.totalTasks} />
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
+          <AnalyticsCard
+            title="Completed"
+            value={analytics.completedTasks} />
+
+          <AnalyticsCard
+            title="Pending"
+            value={analytics.pendingTasks} />
+
+          <AnalyticsCard
+            title="Completion"
+            value={`${Math.round(analytics.completionRate)}%`} />
         </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+        <div className="alert alert-info mb-4">
+          <strong>Productivity insight: </strong>
+          {analytics.productivityInsight || "Add some tasks to get started."}
+        </div>
+
+        <div className="card shadow-sm mb-4">
+          <div className="card-body">
+            <h2 className="h4 mb-3">Add New Task</h2>
+
+            <form onSubmit={addTask}>
+              <div className="row g-3">
+
+                <div className="col-md-6">
+                  <label className="form-label">
+                    Title
+                  </label>
+
+                  <input
+                    className="form-control"
+                    name="title"
+                    value={form.title}
+                    onChange={handleChange}
+                    required />
+                </div>
+
+                <div className="col-md-6">
+                  <label className="form-label">
+                    Priority
+                  </label>
+
+                  <select
+                    className="form-select"
+                    name="priority"
+                    value={form.priority}
+                    onChange={handleChange} >
+                    <option>Low</option>
+                    <option>Medium</option>
+                    <option>High</option>
+                  </select>
+                </div>
+
+                <div className="col-md-8">
+                  <label className="form-label">
+                    Description
+                  </label>
+
+                  <input
+                    className="form-control"
+                    name="description"
+                    value={form.description}
+                    onChange={handleChange} />
+                </div>
+
+                <div className="col-md-4">
+                  <label className="form-label">
+                    Due Date
+                  </label>
+
+                  <input
+                    type="date"
+                    className="form-control"
+                    name="dueDate"
+                    value={form.dueDate}
+                    onChange={handleChange} />
+                </div>
+
+                <div className="col-12">
+                  <button className="btn btn-primary">
+                    Add Task
+                  </button>
+                </div>
+
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <div className="card shadow-sm">
+          <div className="card-body">
+            <h2 className="h4 mb-3">My Tasks</h2>
+
+            {tasks.length === 0 ? (
+              <p className="text-muted">
+                No tasks available.
+              </p>
+            ) : (
+              tasks.map(task => (
+                <div
+                  key={task._id}
+                  className="border rounded p-3 mb-3" >
+                  <div className="d-flex justify-content-between">
+                    <div>
+                      <h3 className="h5">
+                        {task.title}
+                      </h3>
+
+                      <p className="mb-2 text-muted">
+                        {task.description}
+                      </p>
+
+                      <span className="badge bg-secondary me-2">
+                        {task.status}
+                      </span>
+
+                      <span className="badge bg-primary">
+                        {task.priority}
+                      </span>
+                    </div>
+
+                    <div className="d-flex gap-2">
+                      {task.status !== "Completed" && (
+                        <button
+                          className="btn btn-success btn-sm"
+                          onClick={() => completeTask(task._id)} >
+                          Complete
+                        </button>
+                      )}
+                      <button
+                        className="btn btn-outline-danger btn-sm"
+                        onClick={() => deleteTask(task._id)} >
+                        Delete
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+              ))
+            )}
+
+          </div>
+        </div>
+      </main >
+    </div >
+  );
 }
 
-export default App
+function AnalyticsCard({ title, value }) {
+  return (
+    <div className="col-6 col-lg-3">
+      <div className="card shadow-sm h-100">
+        <div className="card-body">
+          <p className="text-muted mb-1">{title}</p>
+          <h2 className="mb-0">{value}</h2>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default App;
