@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
 
-const API_URL = "http://localhost:5000/tasks"; // Replace with your backend API URL
-
+const API_URL = import.meta.env.DEV
+  ? "http://localhost:5000/tasks"
+  : "/tasks"; // Use relative API path in production
 function App() {
   const [tasks, setTasks] = useState([]);
   const [analytics, setAnalytics] = useState({
