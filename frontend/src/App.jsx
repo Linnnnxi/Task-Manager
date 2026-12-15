@@ -86,7 +86,7 @@ function App() {
       <nav className="navbar navbar-dark bg-primary">
         <div className="container">
           <span className="navbar-brand fw-bold">
-            Cloud Task Manager
+            Cloud Task Manager ☁️
           </span>
         </div>
       </nav>
