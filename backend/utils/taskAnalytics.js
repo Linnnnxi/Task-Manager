@@ -1,9 +1,13 @@
+//reusable helper function
+function countByStatus(tasks, status) {
+    return tasks.filter(task => task.status === status).length;
+}
 function countCompleted(tasks) {
-    return tasks.filter(task => task.status === 'Completed').length;
+    return countByStatus(tasks, 'Completed');
 }
 
 function countPending(tasks) {
-    return tasks.filter(task => task.status === 'Pending').length;
+    return countByStatus(tasks, 'Pending');
 }
 
 function calculateCompletionRate(tasks) {
